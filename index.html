@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>futureBank — Download</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #060D1A;
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .logo {
+      width: 80px; height: 80px;
+      background: linear-gradient(135deg, #0D2F6E, #1A56DB);
+      border-radius: 20px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 42px; font-weight: 700; color: #fff;
+      box-shadow: 0 12px 32px rgba(26,86,219,0.4);
+      margin-bottom: 16px;
+    }
+    h1 { font-size: 28px; font-weight: 700; margin-bottom: 6px; }
+    .tagline { color: #8BA5D4; font-size: 14px; margin-bottom: 48px; }
+    .card {
+      background: #0D1B30;
+      border: 1px solid #1E3A5F;
+      border-radius: 20px;
+      padding: 32px;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+    }
+    .recommended {
+      background: rgba(212,160,23,0.1);
+      border: 1px solid rgba(212,160,23,0.3);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 12px;
+      color: #D4A017;
+      font-weight: 600;
+      display: inline-block;
+      margin-bottom: 20px;
+    }
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 16px;
+      border-radius: 50px;
+      font-size: 16px;
+      font-weight: 600;
+      text-decoration: none;
+      margin-bottom: 12px;
+      cursor: pointer;
+      border: none;
+      transition: opacity 0.2s;
+    }
+    .btn:hover { opacity: 0.85; }
+    .btn-primary { background: linear-gradient(135deg, #1A56DB, #4D7FE8); color: #fff; }
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid #1E3A5F;
+      color: #8BA5D4;
+      font-size: 14px;
+      padding: 12px;
+    }
+    .divider { color: #1E3A5F; margin: 20px 0; font-size: 12px; }
+    .all-downloads { margin-top: 8px; }
+    .all-downloads a {
+      display: block;
+      color: #76A9FA;
+      font-size: 13px;
+      padding: 8px 0;
+      text-decoration: none;
+      border-bottom: 1px solid #1E3A5F;
+    }
+    .all-downloads a:last-child { border-bottom: none; }
+    .all-downloads a:hover { color: #fff; }
+    .arch-label {
+      display: inline-block;
+      background: #122040;
+      border-radius: 4px;
+      padding: 2px 8px;
+      font-size: 11px;
+      color: #8BA5D4;
+      margin-left: 8px;
+    }
+    footer { margin-top: 32px; color: #4D6B9A; font-size: 12px; text-align: center; }
+    #detecting { color: #8BA5D4; font-size: 14px; margin-bottom: 20px; }
+  </style>
+</head>
+<body>
+  <div class="logo">f</div>
+  <h1>futureBank</h1>
+  <p class="tagline">Campus financial super-app · Made in Malawi 🇲🇼</p>
+
+  <div class="card">
+    <p id="detecting">Detecting your device...</p>
+    <span class="recommended" id="recommended-label" style="display:none"></span>
+
+    <a id="btn-main" class="btn btn-primary" href="#" style="display:none">
+      ⬇ Download for Android
+    </a>
+
+    <div class="divider" id="divider" style="display:none">— or choose manually —</div>
+
+    <div class="all-downloads" id="all-links" style="display:none">
+      <a id="link-arm64" href="#">arm64-v8a <span class="arch-label">Modern phones</span></a>
+      <a id="link-armv7" href="#">armeabi-v7a <span class="arch-label">Older phones</span></a>
+      <a id="link-x86" href="#">x86_64 <span class="arch-label">Emulators</span></a>
+    </div>
+  </div>
+
+  <footer>
+    © 2026 futureBank · <a href="https://futurebank-api.onrender.com" style="color:#4D6B9A">API Status</a>
+  </footer>
+
+  <script>
+    const BASE = 'https://github.com/kusinthaziko/futurebank-mobile/releases/latest/download';
+    const APKS = {
+      arm64: BASE + '/app-arm64-v8a-release.apk',
+      armv7: BASE + '/app-armeabi-v7a-release.apk',
+      x86:   BASE + '/app-x86_64-release.apk',
+    };
+
+    function detect() {
+      const ua = navigator.userAgent + ' ' + (navigator.platform || '');
+      if (/arm64|aarch64/i.test(ua)) return 'arm64';
+      if (/armv7|arm;/i.test(ua)) return 'armv7';
+      if (/x86_64|x86-64/i.test(ua)) return 'x86';
+      // Default: arm64 covers 95%+ of modern Android phones
+      return 'arm64';
+    }
+
+    const arch = detect();
+    const labels = { arm64: 'Modern phones (arm64)', armv7: 'Older phones (armv7)', x86: 'Emulator (x86_64)' };
+
+    document.getElementById('detecting').style.display = 'none';
+    document.getElementById('recommended-label').style.display = 'inline-block';
+    document.getElementById('recommended-label').textContent = '✓ Best match for your device: ' + labels[arch];
+
+    const btn = document.getElementById('btn-main');
+    btn.href = APKS[arch];
+    btn.style.display = 'block';
+
+    document.getElementById('divider').style.display = 'block';
+    document.getElementById('all-links').style.display = 'block';
+
+    document.getElementById('link-arm64').href = APKS.arm64;
+    document.getElementById('link-armv7').href = APKS.armv7;
+    document.getElementById('link-x86').href = APKS.x86;
+  </script>
+</body>
+</html>
